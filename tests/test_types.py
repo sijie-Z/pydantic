@@ -7163,6 +7163,16 @@ def test_fraction_serialization() -> None:
     assert ta.dump_json(Fraction(1, 3)) == b'"1/3"'
 
 
+@pytest.mark.parametrize('input_data', ['6/0', '1/0', '0/0'])
+def test_fraction_zero_denominator(input_data) -> None:
+    """Zero-denominator strings should raise ValidationError, not
+    ZeroDivisionError. Regression for #13257.
+    """
+    ta = TypeAdapter(Fraction)
+    with pytest.raises(ValidationError, match='not a valid fraction'):
+        ta.validate_python(input_data)
+
+
 def test_fraction_json_schema() -> None:
     ta = TypeAdapter(Fraction)
     assert ta.json_schema() == {'type': 'string', 'format': 'fraction'}
